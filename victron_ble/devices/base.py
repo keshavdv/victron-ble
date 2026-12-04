@@ -79,6 +79,7 @@ def _aes_ctr_decrypt(key: bytes, iv_le_u16: int, ciphertext: bytes) -> bytes:
     cipher = AES.new(key, AES.MODE_CTR, counter=ctr)
     return cipher.decrypt(padded)
 
+
 E = TypeVar("E", bound=Enum)
 
 
