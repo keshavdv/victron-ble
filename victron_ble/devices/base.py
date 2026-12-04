@@ -80,7 +80,6 @@ def _aes_ctr_decrypt(key: bytes, iv_le_u16: int, ciphertext: bytes) -> bytes:
     return cipher.decrypt(padded)
 
 
-
 # Sourced from VE.Direct docs
 class OperationMode(Enum):
     OFF = 0
