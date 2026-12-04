@@ -2,7 +2,7 @@ import abc
 import struct
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Dict, Type, TypeVar
+from typing import Any, Dict, Type
 
 try:
     from cryptography.hazmat.primitives.ciphers import Cipher as _CgCipher
@@ -79,19 +79,6 @@ def _aes_ctr_decrypt(key: bytes, iv_le_u16: int, ciphertext: bytes) -> bytes:
     cipher = AES.new(key, AES.MODE_CTR, counter=ctr)
     return cipher.decrypt(padded)
 
-
-E = TypeVar("E", bound=Enum)
-
-
-def parse_enum(enum_class: Type[E], value: int) -> E:
-    """
-    Safely convert an int to an enum, returning the UNKNOWN member if the value is not valid.
-    The enum_class must have an UNKNOWN member defined.
-    """
-    try:
-        return enum_class(value)
-    except ValueError:
-        return getattr(enum_class, "UNKNOWN")
 
 
 # Sourced from VE.Direct docs
@@ -254,7 +241,6 @@ class ChargerError(Enum):
 
 
 class OffReason(Enum):
-    UNKNOWN = -1
     NO_REASON = 0x00000000
     NO_INPUT_POWER = 0x00000001
     SWITCHED_OFF_SWITCH = 0x00000002
@@ -285,7 +271,6 @@ class OffReason(Enum):
 
 
 class AlarmReason(Enum):
-    UNKNOWN = -1
     NO_ALARM = 0
     LOW_VOLTAGE = 1
     HIGH_VOLTAGE = 2
