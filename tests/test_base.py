@@ -151,9 +151,9 @@ class TestOffReason:
 
     def test_unknown_value_creates_synthetic_member(self) -> None:
         """Unknown values should produce a synthetic member instead of crashing."""
-        member = OffReason(137)
-        assert member.name == "UNKNOWN_137"
-        assert member.value == 137
+        member = OffReason(1337)
+        assert member.name == "UNKNOWN_1337"
+        assert member.value == 1337
 
     def test_unknown_value_preserves_raw_value(self) -> None:
         """The raw integer value should be preserved in the synthetic member."""
