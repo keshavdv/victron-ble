@@ -8,3 +8,7 @@ class AdvertisementKeyMissingError(Exception):
 
 class AdvertisementKeyMismatchError(Exception):
     pass
+
+
+class AdvertisementDecodeError(ValueError):
+    pass

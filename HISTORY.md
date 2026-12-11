@@ -1,6 +1,10 @@
 Changelog
 =========
 
+Unreleased
+------------------
+- Report a probably wrong advertisement key instead of crashing with an enum error
+
 0.9.4 (2026)
 ------------------
 - Add SolarSense 750 support

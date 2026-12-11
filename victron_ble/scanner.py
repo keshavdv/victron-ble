@@ -12,7 +12,12 @@ from bleak.backends.device import BLEDevice
 from bleak.backends.scanner import AdvertisementData
 
 from victron_ble.devices import Device, DeviceData, detect_device_type
-from victron_ble.exceptions import AdvertisementKeyMissingError, UnknownDeviceError
+from victron_ble.exceptions import (
+    AdvertisementDecodeError,
+    AdvertisementKeyMismatchError,
+    AdvertisementKeyMissingError,
+    UnknownDeviceError,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -111,7 +116,11 @@ class Scanner(BaseScanner):
         except UnknownDeviceError as e:
             logger.error(e)
             return
-        parsed = device.parse(raw_data)
+        try:
+            parsed = device.parse(raw_data)
+        except (AdvertisementKeyMismatchError, AdvertisementDecodeError) as e:
+            logger.error(f"{ble_device.address}: {e}")
+            return
 
         blob = {
             "name": ble_device.name,

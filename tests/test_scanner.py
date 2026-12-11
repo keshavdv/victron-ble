@@ -65,3 +65,33 @@ def test_unconfigured_device_is_still_ignored(monkeypatch, capsys):
     )
     scanner._detection_callback(device, advertisement)
     assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize(
+    "wrong_key",
+    [
+        # First byte matches, so decryption runs and yields invalid values.
+        KEY[:-1] + "6",
+        # First byte differs, so the key check in decrypt() rejects it.
+        "00" + KEY[2:],
+    ],
+)
+def test_wrong_key_is_logged(monkeypatch, capsys, caplog, wrong_key):
+    monkeypatch.setattr("victron_ble.scanner.BleakScanner", Mock())
+    scanner = Scanner({"d8ab020cfea4": wrong_key})
+    device = BLEDevice("D8:AB:02:0C:FE:A4", "Solar charger", {})
+    advertisement = AdvertisementData(
+        local_name="Solar charger",
+        manufacturer_data={0x02E1: ADVERTISEMENT},
+        service_data={},
+        service_uuids=[],
+        tx_power=None,
+        rssi=-63,
+        platform_data=(),
+    )
+    scanner._detection_callback(device, advertisement)
+    assert capsys.readouterr().out == ""
+    errors = [r for r in caplog.records if r.levelname == "ERROR"]
+    assert len(errors) == 1
+    assert "D8:AB:02:0C:FE:A4" in errors[0].getMessage()
+    assert "key" in errors[0].getMessage()

@@ -1,5 +1,8 @@
+import pytest
+
 from victron_ble.devices.base import OperationMode
 from victron_ble.devices.solar_charger import SolarCharger, SolarChargerData
+from victron_ble.exceptions import AdvertisementDecodeError
 
 
 class TestSolarCharger:
@@ -43,3 +46,12 @@ class TestSolarCharger:
         assert actual.get_solar_power() == 265
         assert actual.get_yield_today() == 500
         assert actual.get_external_device_load() is None
+
+    def test_wrong_key(self) -> None:
+        # Correct first byte, wrong last byte: decrypts to invalid values.
+        data = "100242a0016207adceb37b605d7e0ee21b24df5c"
+        with pytest.raises(AdvertisementDecodeError, match="key is probably wrong"):
+            SolarCharger("adeccb947395801a4dd45a2eaa44bf16").parse(bytes.fromhex(data))
+
+    def test_decode_error_is_value_error(self) -> None:
+        assert issubclass(AdvertisementDecodeError, ValueError)

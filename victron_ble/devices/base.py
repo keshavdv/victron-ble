@@ -4,6 +4,11 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Dict, Type
 
+from victron_ble.exceptions import (
+    AdvertisementDecodeError,
+    AdvertisementKeyMismatchError,
+)
+
 try:
     from cryptography.hazmat.primitives.ciphers import Cipher as _CgCipher
     from cryptography.hazmat.primitives.ciphers import algorithms as _cg_algorithms
@@ -32,8 +37,6 @@ if not (_HAVE_CRYPTOGRAPHY or _HAVE_PYCRYPTODOME):
         "or PyCryptodome for AES decryption.  Install one with "
         "'pip install cryptography' or 'pip install pycryptodome'."
     )
-
-from victron_ble.exceptions import AdvertisementKeyMismatchError  # noqa: E402
 
 
 def _pkcs7_pad16(data: bytes) -> bytes:
@@ -1133,7 +1136,16 @@ class Device(abc.ABC):
 
     def parse(self, data: bytes) -> DeviceData:
         decrypted = self.decrypt(data)
-        parsed = self.parse_decrypted(decrypted)
+        try:
+            parsed = self.parse_decrypted(decrypted)
+        except ValueError as e:
+            # The protocol only checks the first key byte, so a wrong key usually
+            # shows up as values that do not fit the expected enums.
+            raise AdvertisementDecodeError(
+                f"Advertisement contains invalid values ({e}); the advertisement key "
+                "is probably wrong, or the device sends values this library does "
+                "not know yet"
+            ) from e
         model = self.get_model_id(data)
         return self.data_type(model, parsed)
 
