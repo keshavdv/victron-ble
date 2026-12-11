@@ -55,6 +55,7 @@ If you are going to use `victron-ble` on the same Mac computer as you have the V
 
 Here we're using OSX as an example. If you're using another system, replace the UUID with the real MAC address. MAC addresses can be entered with or without colons, and matching is case-insensitive.
 The project ships with a standalone CLI that can be used to print device data to the console. 
+If `read` logs that "the advertisement key is probably wrong", copy the key from the VictronConnect app again: the protocol only checks the first byte of the key, so a key with a typo elsewhere decrypts to invalid values.
 
 ```bash
 # Will show all discovered Victron devices with Instant Readout enabled, their names, and IDs
