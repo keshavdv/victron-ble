@@ -2,7 +2,7 @@ import struct
 from typing import Dict, Optional, Type
 
 from victron_ble.devices.ac_charger import AcCharger, AcChargerData
-from victron_ble.devices.base import Device, DeviceData
+from victron_ble.devices.base import AlarmReason, Device, DeviceData
 from victron_ble.devices.battery_monitor import (
     AuxMode,
     BatteryMonitor,
@@ -25,6 +25,7 @@ from victron_ble.devices.solar_sense import SolarSense, SolarSenseData
 from victron_ble.devices.vebus import VEBus, VEBusData
 
 __all__ = [
+    "AlarmReason",
     "AuxMode",
     "Device",
     "DeviceData",

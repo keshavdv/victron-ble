@@ -27,6 +27,10 @@ Options:
 ## Devices
 
 ### SmartShunt
+
+Import `AlarmReason` from `victron_ble.devices` to check the result of
+`BatteryMonitorData.get_alarm()`, for example `battery.get_alarm() is AlarmReason.LOW_SOC`.
+
 Sample output:
 
 ```json
