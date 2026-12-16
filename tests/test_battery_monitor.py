@@ -45,6 +45,14 @@ class TestBatteryMonitor:
         assert actual.get_starter_voltage() == None
         assert actual.get_midpoint_voltage() == None
 
+    def test_alarm_reason_export(self) -> None:
+        from victron_ble.devices import AlarmReason as PublicAlarmReason
+        from victron_ble.devices import __all__
+
+        assert "AlarmReason" in __all__
+        actual = self.parse_decrypted("ffffe50404000000030000f40140df03")
+        assert actual.get_alarm() is PublicAlarmReason.LOW_SOC
+
     def test_aux_midpoint(self) -> None:
         actual = self.parse_decrypted("ffffe6040000feff010000000080fe0c")
         assert actual.get_midpoint_voltage() == 655.34
