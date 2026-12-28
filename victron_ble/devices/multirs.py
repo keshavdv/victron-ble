@@ -110,7 +110,7 @@ class MultiRS(Device):
             active_ac_out_power,
             pv_power,
             yield_today,
-        ) = struct.unpack("<bbhHhhHH", decrypted[:14])
+        ) = struct.unpack("<BBhHhhHH", decrypted[:14])
 
         battery_voltage = (battery_voltage_ac_in & 0x3FFF) / 100.0
         active_ac_in = (battery_voltage_ac_in >> 14) & 0x03
