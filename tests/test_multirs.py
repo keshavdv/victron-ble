@@ -1,3 +1,7 @@
+from typing import Optional
+
+import pytest
+
 from victron_ble.devices.multirs import MultiRS, MultiRSData, MultiRSOperationMode
 from victron_ble.devices.base import ChargerError, ACInState
 
@@ -60,3 +64,30 @@ class TestMultiRS:
         assert actual.get_active_ac_in_power() is None
         assert actual.get_active_ac_out_power() is None
         assert actual.get_pv_power() is None
+
+    @pytest.mark.parametrize(
+        ("device_state", "charger_error", "expected_state", "expected_error"),
+        [
+            (245, 0, MultiRSOperationMode.STARTING_UP, ChargerError.NO_ERROR),
+            (3, 200, MultiRSOperationMode.BULK, ChargerError.INTERNAL_DC_VOLTAGE_A),
+            (255, 0, None, ChargerError.NO_ERROR),
+            (3, 255, MultiRSOperationMode.BULK, None),
+            (255, 255, None, None),
+        ],
+    )
+    def test_parse_unsigned_state_and_error(
+        self,
+        device_state: int,
+        charger_error: int,
+        expected_state: Optional[MultiRSOperationMode],
+        expected_error: Optional[ChargerError],
+    ) -> None:
+        payload = bytes([device_state, charger_error]) + bytes.fromhex(
+            "80ff33940000d20200001402"
+        )
+        parsed = MultiRS(None).parse_decrypted(payload)
+        actual = MultiRSData(0xA443, parsed)
+
+        assert actual.get_device_state() == expected_state
+        assert actual.get_charger_error() == expected_error
+        assert actual.get_battery_current() == -12.8
